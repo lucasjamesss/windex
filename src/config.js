@@ -13,9 +13,10 @@ export const PATHS = {
 };
 
 // Claude Code stores auto-memory per project under ~/.claude/projects/<slug>/memory,
-// where the slug is the absolute path with "/" replaced by "-".
+// where the slug is the absolute path with every character other than A-Z, a-z and 0-9
+// replaced by "-" ("/Users/me/My App" → "-Users-me-My-App").
 export function claudeMemoryDir(dir) {
-  return path.join(HOME, '.claude', 'projects', dir.replace(/[/.]/g, '-'), 'memory');
+  return path.join(HOME, '.claude', 'projects', dir.replace(/[^a-zA-Z0-9]/g, '-'), 'memory');
 }
 
 export const DEFAULTS = {

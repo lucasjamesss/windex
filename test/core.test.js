@@ -132,6 +132,13 @@ test('memory frontmatter and selection', () => {
   assert.equal(sel[0].name, 'acme-design');
 });
 
+test('claudeMemoryDir matches Claude Code project folder names', async () => {
+  const { claudeMemoryDir } = await import('../src/config.js');
+  const dir = claudeMemoryDir('/Users/me/My Projects/app_v2.1');
+  assert.equal(path.basename(dir), 'memory');
+  assert.equal(path.basename(path.dirname(dir)), '-Users-me-My-Projects-app-v2-1');
+});
+
 test('candidateFiles matches prompt words to paths', () => {
   const files = ['src/components/Footer.tsx', 'src/pages/about.tsx', 'README.md', 'src/lib/footnotes.ts'];
   assert.deepEqual(candidateFiles(files, 'the footer on the about page').slice(0, 2).sort(), ['src/components/Footer.tsx', 'src/pages/about.tsx']);
