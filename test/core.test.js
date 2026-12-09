@@ -39,10 +39,10 @@ test('parseClean keeps goldfish lookups and question categories', () => {
   const r = parseClean(JSON.stringify({
     prompt: 'x',
     questions: [{ category: 'avoid', question: 'q', options: [], default: '' }],
-    goldfish_lookups: [{ tool: 'goldfish_recall', query: ' acme rules ', why: 'w' }, { tool: 'bad', query: 'y' }, { query: '' }],
+    goldfish_lookups: [{ tool: 'goldfish_recall', query: ' design rules ', why: 'w' }, { tool: 'bad', query: 'y' }, { query: '' }],
   }));
   assert.equal(r.questions[0].category, 'avoid');
-  assert.deepEqual(r.goldfish_lookups.map((l) => [l.tool, l.query]), [['goldfish_recall', 'acme rules'], ['goldfish_search', 'y']]);
+  assert.deepEqual(r.goldfish_lookups.map((l) => [l.tool, l.query]), [['goldfish_recall', 'design rules'], ['goldfish_search', 'y']]);
 });
 
 test('offline cleaner still interviews', () => {
@@ -125,7 +125,7 @@ test('memory frontmatter and selection', () => {
   assert.equal(m.body, 'Body text');
   const mems = [
     { name: 'acme-design', description: 'Acme UI rules, purple only on CTAs', type: 'feedback', body: 'buttons' },
-    { name: 'garden-planner', description: 'vegetable garden planner', type: 'project', body: 'hours' },
+    { name: 'garden-roster', description: 'weekly garden watering roster', type: 'project', body: 'hours' },
   ];
   const sel = selectMemories(mems, 'make the acme buttons purple', '/x/acme');
   assert.equal(sel.length, 1);
@@ -148,7 +148,7 @@ test('checkCommands reads package scripts with the right package manager', () =>
 
 test('history round trip, examples and profile', () => {
   appendHistory({ id: 'a1', rough: 'add stripe checkout to pricing', final: 'Add Stripe Checkout…', cleaned: 'x', edited: true, sent: true, project: 'p' });
-  appendHistory({ id: 'a2', rough: 'unrelated garden thing', final: 'y', sent: true, rating: 5, project: 'q' });
+  appendHistory({ id: 'a2', rough: 'unrelated gardening thing', final: 'y', sent: true, rating: 5, project: 'q' });
   updateHistory('a1', { rating: 4 });
   assert.equal(readHistory().find((e) => e.id === 'a1').rating, 4);
   const ex = pickExamples(readHistory(), 'stripe checkout for the pro plan', 'p', 2);
