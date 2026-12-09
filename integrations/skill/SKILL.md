@@ -8,7 +8,7 @@ argument-hint: <rough prompt>
 
 The user's rough prompt is: $ARGUMENTS
 
-If that is empty, ask the user for their rough prompt and stop until they reply.
+If that line is empty or still shows a placeholder (Codex does not fill it in), use the text the user wrote with the skill mention as the rough prompt. If there is none, ask the user for their rough prompt and stop until they reply.
 
 ## 1. Clean it
 
