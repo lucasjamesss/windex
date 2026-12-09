@@ -25,6 +25,11 @@ test('extractJSON handles fences, prose and braces inside strings', () => {
   assert.throws(() => extractJSON('no json here'));
 });
 
+test('extractJSON keeps code fences inside string values', () => {
+  const raw = '```json\n{"prompt":"Run:\\n```sh\\nnpm test\\n```"}\n```';
+  assert.equal(extractJSON(raw).prompt, 'Run:\n```sh\nnpm test\n```');
+});
+
 test('parseClean normalises and caps questions', () => {
   const r = parseClean(JSON.stringify({ prompt: ' do it ', kind: 'weird', size: 'huge', questions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => ({ question: `q${i}`, options: ['a'], default: 'a' })) }));
   assert.equal(r.prompt, 'do it');

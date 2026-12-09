@@ -1,8 +1,11 @@
 // Pull the first complete JSON object out of a model reply, tolerating code fences and stray prose.
 import { LIMITS, normalizeAssumptions, normalizeCritique, normalizeSuggestions } from './extras.js';
 
+// The scan starts at the first "{" and stops at its matching "}", so a ```json fence or prose
+// around the object is skipped without stripping anything. Fences inside string values (code
+// blocks in the prompt) stay intact.
 export function extractJSON(raw) {
-  const text = String(raw).replace(/```(?:json)?/g, '');
+  const text = String(raw);
   const start = text.indexOf('{');
   if (start < 0) throw new Error('no JSON object in reply');
   let depth = 0, inStr = false, esc = false;
