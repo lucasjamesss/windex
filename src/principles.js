@@ -10,6 +10,7 @@ const CORE = [
 ];
 
 const RESEARCH = [
+  'If a `pond_search` tool is available, search it first: it holds vetted open-source repos, techniques and system designs. If you find something new and worth keeping, save it with `pond_save`.',
   'Research before building. Look for an existing library, pattern or open-source implementation first, and reuse or adapt it instead of reinventing the wheel. Prefer well-maintained, widely used options, and tell me what you found and why you picked it.',
   'Check that any code or asset you borrow has a license that allows our use, and keep the credit or notice it requires.',
 ];

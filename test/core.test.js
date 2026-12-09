@@ -67,7 +67,7 @@ test('principles: core always, research for builds, visual for 3D work, strip is
   assert.equal(fix.length, 3);
   const build = pickPrinciples({ kind: 'build', size: 'medium', rough: 'add login' });
   assert.ok(build.some((x) => /reinventing the wheel/.test(x)));
-  assert.ok(build.some((x) => /license/.test(x)));
+  assert.ok(build.some((x) => /pond_search/.test(x)));
   assert.ok(!build.some((x) => /GitHub \(code/.test(x)));
   const viz = pickPrinciples({ kind: 'build', size: 'small', rough: 'a cool three.js particle hero animation' });
   assert.ok(viz.some((x) => /Shadertoy/.test(x)) && viz.some((x) => /reinventing/.test(x)));
