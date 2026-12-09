@@ -19,6 +19,9 @@ export function claudeMemoryDir(dir) {
   return path.join(HOME, '.claude', 'projects', dir.replace(/[^a-zA-Z0-9]/g, '-'), 'memory');
 }
 
+// Notes folder of goldfish (github.com/lucasjamesss/goldfish), an optional memory MCP server.
+export const GOLDFISH_DIR = path.join(HOME, '.goldfish', 'memory');
+
 export const DEFAULTS = {
   // Agent the cleaned prompt is sent to. Switch per run with `t` or `-t`.
   target: 'claude',
@@ -27,9 +30,14 @@ export const DEFAULTS = {
   claude: { model: 'sonnet', stripApiKey: true, timeoutMs: 120000 },
   codex: { model: null, effort: 'low', timeoutMs: 150000 },
   gemini: { model: 'gemini-flash-latest', envFile: path.join(HOME, '.config', 'secrets', 'gemini.env'), timeoutMs: 150000 },
-  // Markdown memory folders (frontmatter name/description). {cwd} expands to the current project.
-  memoryDirs: [path.join(HOME, '.goldfish', 'memory'), '{claude:cwd}', '{claude:home}'],
+  // Markdown memory folders (frontmatter name/description); missing folders are skipped.
+  // {claude:cwd} and {claude:home} expand to Claude Code's auto-memory for the current project
+  // and for the home folder.
+  memoryDirs: [GOLDFISH_DIR, '{claude:cwd}', '{claude:home}'],
   memoryLimit: 6,
+  // Ask the cleaner for a "Look up first" section of goldfish lookups. 'auto' turns it on when
+  // GOLDFISH_DIR exists; true or false forces it.
+  goldfish: 'auto',
   // Commands used to launch the agent with the prompt as its first message.
   launch: { claude: ['claude'], codex: ['codex'] },
   // Standing instructions appended to every prompt (see src/principles.js). Set any to false to drop it.
@@ -45,6 +53,11 @@ function merge(base, over) {
     out[k] = v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' ? merge(base[k], v) : v;
   }
   return out;
+}
+
+export function goldfishOn(cfg) {
+  const v = cfg?.goldfish ?? 'auto';
+  return v === 'auto' ? fs.existsSync(GOLDFISH_DIR) : v === true;
 }
 
 export function ensureDirs() {

@@ -220,6 +220,20 @@ test('system and user prompts carry target, profile and redaction', () => {
   assert.match(u, /<rough_prompt>/);
 });
 
+test('goldfish instructions are optional in the system prompt', async () => {
+  const { goldfishOn } = await import('../src/config.js');
+  const on = buildSystem('claude', '', { goldfish: true });
+  const off = buildSystem('claude', '', { goldfish: false });
+  assert.equal(buildSystem('claude', ''), on);
+  assert.match(on, /<goldfish>/);
+  assert.match(on, /## Look up first/);
+  assert.doesNotMatch(on, /\{\{[#/]?goldfish\}\}/);
+  assert.doesNotMatch(off, /goldfish|Look up first|\{\{/i);
+  assert.match(off, /<output_format>/);
+  assert.equal(goldfishOn({ goldfish: true }), true);
+  assert.equal(goldfishOn({ goldfish: false }), false);
+});
+
 test('codexModel prefers small models from the cache', () => {
   const f = path.join(tmp, 'models.json');
   fs.writeFileSync(f, JSON.stringify({ models: [{ slug: 'gpt-reserve' }, { slug: 'gpt-6-big' }, { slug: 'gpt-6-luna' }] }));

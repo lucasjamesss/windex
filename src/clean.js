@@ -10,15 +10,24 @@ import { redact, truncate } from './text.js';
 import { withPrinciples, stripPrinciples } from './principles.js';
 import { stripExtras, withExtras } from './extras.js';
 import { extractPastes, restorePastes, collapsePastes } from './pastes.js';
+import { goldfishOn } from './config.js';
 
 const PROMPTS = fileURLToPath(new URL('../prompts/', import.meta.url));
 const readPrompt = (f) => fs.readFileSync(path.join(PROMPTS, f), 'utf8');
 
 const TARGET_NAMES = { claude: 'Claude Code', codex: 'OpenAI Codex CLI' };
 
-export function buildSystem(target, profile) {
+// Instructions that only make sense with goldfish sit between {{#goldfish}} and {{/goldfish}}
+// in cleaner.md. With goldfish on, only the markers go; with it off, the marked text goes too.
+export function buildSystem(target, profile, { goldfish = true } = {}) {
   let sys = readPrompt('cleaner.md').replaceAll('{{TARGET}}', TARGET_NAMES[target] || target);
-  sys += `\n<examples>\n${readPrompt('examples.md')}\n</examples>\n`;
+  let examples = readPrompt('examples.md');
+  if (goldfish) sys = sys.replace(/\{\{[#/]goldfish\}\}/g, '');
+  else {
+    sys = sys.replace(/\{\{#goldfish\}\}[\s\S]*?\{\{\/goldfish\}\}/g, '');
+    examples = examples.replace(/"goldfish_lookups":\[[^\]]*\],/g, '');
+  }
+  sys += `\n<examples>\n${examples}\n</examples>\n`;
   sys += `\n<profile>\n${profile || '(no learned preferences yet)'}\n</profile>\n`;
   return sys;
 }
@@ -26,19 +35,21 @@ export function buildSystem(target, profile) {
 // Everything Windex knows before cleaning: repo facts, relevant memory, past examples.
 export function gather({ rough, cwd, cfg, useMemory = true }) {
   const repo = gatherRepo(cwd, rough);
+  const goldfish = goldfishOn(cfg);
   let memories = [];
   let memoryIndex = [];
   if (useMemory) {
     try {
       const all = loadMemories(cfg.memoryDirs, cwd);
       memories = selectMemories(all, rough, cwd, cfg.memoryLimit);
-      memoryIndex = all.filter((m) => !m.isChat).map((m) => `${m.name}: ${truncate(m.description, 110)}`);
+      // The index only serves to pick goldfish lookups, so it is not sent without goldfish.
+      if (goldfish) memoryIndex = all.filter((m) => !m.isChat).map((m) => `${m.name}: ${truncate(m.description, 110)}`);
     } catch {}
   }
   const history = readHistory();
   const project = path.basename(repo.root);
   const examples = pickExamples(history, rough, project, cfg.examplesFromHistory);
-  return { repo, memories, examples, project, profile: readProfile(), index: memoryIndex };
+  return { repo, memories, examples, project, profile: readProfile(), index: memoryIndex, goldfish };
 }
 
 export function buildUser({ rough, ctx, target, answers, feedback, previous, pasteKinds = [] }) {
@@ -60,11 +71,12 @@ export function buildUser({ rough, ctx, target, answers, feedback, previous, pas
 
 export async function clean({ rough, ctx, cfg, target, engine, answers, feedback, previous, onTry }) {
   const { text, pastes } = extractPastes(rough);
-  const system = buildSystem(target, ctx.profile);
+  const system = buildSystem(target, ctx.profile, { goldfish: ctx.goldfish !== false });
   const prev = previous ? collapsePastes(previous, pastes) : previous;
   const user = buildUser({ rough: text, ctx, target, answers, feedback, previous: prev, pasteKinds: pastes.map((p, i) => `[[PASTE_${i + 1}]] = pasted ${p.kind === 'code' ? 'code' : 'log or error output'}, ${p.body.split('\n').length} lines`) });
   const offlineInput = { rough: previous && feedback ? `${text}\n${feedback}` : text, checks: ctx.repo.checks, memories: ctx.memories };
   const run = await runChain(cfg, { system, user, parse: parseClean, offlineInput, only: engine, onTry });
+  if (ctx.goldfish === false) run.result.goldfish_lookups = [];
   const meta = { kind: run.result.kind, size: run.result.size, rough };
   const base = withExtras(restorePastes(stripExtras(stripPrinciples(run.result.prompt)), pastes), run.result);
   run.result.prompt = withPrinciples(base, meta, cfg.principles);

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { loadConfig, loadState, saveState, PATHS } from './config.js';
+import { loadConfig, loadState, saveState, goldfishOn, PATHS } from './config.js';
 import { gather, clean } from './clean.js';
 import { ENGINES, availableEngines, runChain, which } from './engines.js';
 import { loadMemories } from './memory.js';
@@ -380,6 +380,7 @@ async function cmdDoctor(cfg) {
   const cwd = process.cwd();
   const mems = loadMemories(cfg.memoryDirs, cwd);
   out(`  ${mems.length} memory files from ${cfg.memoryDirs.join(', ')}`);
+  out(`  goldfish lookups: ${goldfishOn(cfg) ? 'on' : 'off'} ${c.dim(`(config "goldfish": ${JSON.stringify(cfg.goldfish)})`)}`);
   const h = readHistory();
   out(c.bold('\nLearning'));
   out(`  ${h.length} runs, ${h.filter((e) => e.sent).length} sent, ${h.filter((e) => e.rating).length} rated, ${h.filter((e) => e.edited).length} edited`);
