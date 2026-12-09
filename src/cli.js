@@ -33,14 +33,14 @@ ${c.bold('Options')}
 
 ${c.bold('Commands')}
   windex history [n]           recent runs
-  windex rate [1-5] [note]     rate the last sent prompt's outcome
+  windex rate <1-5> [note]     rate the last sent prompt's outcome
   windex learn                 rebuild your style profile from history now
   windex profile [edit]        show or edit learned preferences
   windex doctor                check engines, memory and paths
   windex mark <id> < final.md  record that a printed prompt was sent (final text on stdin)
 
 ${c.bold('Review keys')}
-  enter send · t switch agent · e edit · r revise with a note · c copy & quit · q quit
+  enter send · t switch agent · d drop a suggestion · e edit · r revise with a note · c copy & quit · q quit
 
 Files: ${PATHS.config}, ${PATHS.history}, ${PATHS.profile}`;
 
@@ -298,6 +298,13 @@ async function runClean(o, cfg) {
       appendHistory({ ...base, sent: true, via: 'clipboard' });
       err(copy(final) ? c.green('Copied. Paste it into your session.') : c.red('No clipboard tool found.'));
       return 0;
+    }
+    const [cmd] = cfg.launch[target] || [target];
+    if (!which(cmd)) {
+      // Do not lose a prompt the developer already reviewed: keep it on the clipboard instead.
+      appendHistory({ ...base, sent: false });
+      err(c.red(`${cmd} not found on PATH.`) + (copy(final) ? ' The prompt is on your clipboard.' : ''));
+      return 1;
     }
     appendHistory({ ...base, sent: true, via: 'launch' });
     await send(target, final, cwd, cfg);
