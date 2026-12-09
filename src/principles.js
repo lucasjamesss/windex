@@ -18,7 +18,9 @@ const VISUAL = [
   'This is visual or animation work, and the open-source community has produced a lot of excellent examples. Search before writing from scratch: GitHub (code and topics), CodePen, Shadertoy, the three.js and react-three-fiber examples and docs, Codrops demos, the Poimandres ecosystem (drei, postprocessing), GSAP and Lottie galleries, and Sketchfab for models. Study the best two or three, then adapt the technique to this project. Report which sources you used.',
 ];
 
-const VISUAL_WORDS = /\b(3d|three\.?js|r3f|react-three|webgl|webgpu|shader|glsl|render(?:s|ing|er)?|particles?|animat\w*|motion|parallax|scroll[- ]?(?:driven|trigger|animation)|gsap|lottie|canvas|svg animation|hero (?:section|animation|visual)|model viewer|gltf|glb|blender|remotion|three)\b/i;
+// Plain "render" and "three" are left out on purpose: "render the current year", "re-renders" and
+// "three tabs" are not visual work.
+const VISUAL_WORDS = /\b(3d|three\.?js|r3f|react-three|webgl|webgpu|shader|glsl|particles?|animat\w*|motion|parallax|scroll[- ]?(?:driven|trigger|animation)|gsap|lottie|canvas|svg animation|hero (?:section|animation|visual)|model viewer|gltf|glb|blender|remotion)\b/i;
 const BUILD_KINDS = new Set(['build', 'design', 'refactor', 'fix', 'other']);
 
 export function pickPrinciples({ kind, size, rough, prompt }, cfg = {}) {

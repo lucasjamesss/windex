@@ -77,6 +77,16 @@ test('principles: core always, research for builds, visual for 3D work, strip is
   assert.equal(stripPrinciples(once), 'Do it.');
 });
 
+test('visual rules need visual words, not "render" or "three"', async () => {
+  const { pickPrinciples } = await import('../src/principles.js');
+  const visual = (kind, rough) => pickPrinciples({ kind, size: 'medium', rough }).some((x) => /Shadertoy/.test(x));
+  for (const rough of ['make the footer render the current year', 'split settings into three tabs', 'the list re-renders on every keystroke']) {
+    assert.equal(visual('fix', rough), false, rough);
+  }
+  assert.equal(visual('build', 'add a WebGL particle background to the hero'), true);
+  assert.equal(visual('build', 'a three.js product viewer'), true);
+});
+
 test('pastes: extract, restore, collapse, redact', async () => {
   const { extractPastes, restorePastes, collapsePastes } = await import('../src/pastes.js');
   const rough = 'build fails:\nTypeError: x is undefined\n    at foo (/app/a.js:10:5)\n    at bar (/app/b.js:2:1)\nand also ```js\nconst k = "sk_live_abcdefghijklmnop1234";\n```\nfix it';
