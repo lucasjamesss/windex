@@ -2,14 +2,19 @@
   "name": "windex",
   "version": "0.1.0",
   "description": "Turns rough, dictated or typo-heavy prompts into clean, structured prompts for coding agents (Claude Code, Codex).",
+  "keywords": ["claude-code", "codex", "coding-agent", "prompt", "dictation", "cli"],
+  "homepage": "https://github.com/lucasjamesss/windex#readme",
+  "bugs": { "url": "https://github.com/lucasjamesss/windex/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/lucasjamesss/windex.git" },
+  "license": "MIT",
+  "author": "Lucas James",
   "type": "module",
   "bin": { "windex": "bin/windex.js" },
-  "files": ["bin", "src", "prompts", "README.md"],
+  "files": ["bin", "src", "prompts", "integrations", "README.md"],
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test test/*.test.js",
     "lint": "node --check bin/windex.js && for f in src/*.js; do node --check $f || exit 1; done"
   },
-  "license": "UNLICENSED",
   "private": true
 }
