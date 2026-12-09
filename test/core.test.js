@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -6,6 +6,7 @@ import path from 'node:path';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'windex-test-'));
 process.env.WINDEX_HOME = tmp;
+after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 const { extractJSON, parseClean } = await import('../src/parse.js');
 const { scrub, offlineClean } = await import('../src/offline.js');
