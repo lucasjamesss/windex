@@ -146,6 +146,10 @@ windex mark <id>            record the final text (on stdin) of a printed prompt
 
 Without goldfish, any folder of markdown files with `name` and `description` frontmatter works as memory (`memoryDirs`). By default Windex also reads Claude Code's auto-memory for the current project and for your home folder.
 
+### pond (optional)
+
+[pond](https://github.com/lucasjamesss/pond) is a local bank of vetted repos, techniques and lessons for coding agents, by the same author. Build prompts carry one standing line: if a `pond_search` tool is available, search it before building and save new finds with `pond_save`. Agents without pond skip it. Turn it off with `"principles": { "research": false }`, which also drops the other research lines.
+
 ## Engines
 
 Tried in order until one works. Change the order in the config, or force one with `-e`.

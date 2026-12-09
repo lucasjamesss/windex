@@ -72,6 +72,8 @@ test('principles: core always, research for builds, visual for 3D work, strip is
   const viz = pickPrinciples({ kind: 'build', size: 'small', rough: 'a cool three.js particle hero animation' });
   assert.ok(viz.some((x) => /Shadertoy/.test(x)) && viz.some((x) => /reinventing/.test(x)));
   assert.equal(pickPrinciples({ kind: 'build', size: 'medium', rough: 'x' }, { enabled: false }).length, 0);
+  const vizNoResearch = pickPrinciples({ kind: 'build', size: 'small', rough: 'a three.js particle hero' }, { research: false });
+  assert.ok(vizNoResearch.some((x) => /Shadertoy/.test(x)) && !vizNoResearch.some((x) => /pond_search|reinventing/.test(x)));
   const once = withPrinciples('Do it.', { kind: 'build', size: 'medium', rough: 'x' });
   assert.ok(once.includes(HEADING));
   assert.equal(withPrinciples(once, { kind: 'build', size: 'medium', rough: 'x' }), once);

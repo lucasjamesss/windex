@@ -33,7 +33,8 @@ export function pickPrinciples({ kind, size, rough, prompt }, cfg = {}) {
   const research = on.research && BUILD_KINDS.has(kind) && size !== 'small' && kind !== 'fix';
   if (research) out.push(...RESEARCH);
   if (on.visual && BUILD_KINDS.has(kind) && VISUAL_WORDS.test(text)) {
-    if (!research) out.push(...RESEARCH);
+    // Visual work gets the research lines even when small, unless research was turned off.
+    if (!research && on.research) out.push(...RESEARCH);
     out.push(...VISUAL);
   }
   return out;
