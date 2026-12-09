@@ -9,7 +9,7 @@ import {
   appendHistory, updateHistory, readHistory, readProfile, newId, learnDue, learnInBackground, buildLearnInput, saveProfile,
 } from './learn.js';
 import { c, err, out, spinner, ask, readMultiline, readKey, renderPrompt } from './tui.js';
-import { truncate } from './text.js';
+import { truncate, redact } from './text.js';
 import { suggestionsIn, dropSuggestion, critiqueIsEmpty } from './extras.js';
 
 const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -343,7 +343,8 @@ async function cmdLearn(o, cfg) {
   const history = readHistory();
   if (history.filter((e) => e.sent).length < 3) { if (!o.quiet) err('Need at least 3 sent prompts to learn from.'); return 0; }
   const system = fs.readFileSync(new URL('../prompts/learn.md', import.meta.url), 'utf8');
-  const user = buildLearnInput(history, readProfile());
+  // History keeps rough prompts as typed, so mask secrets here too before they go to an engine.
+  const user = redact(buildLearnInput(history, readProfile()));
   const spin = o.quiet ? { stop() {}, set() {} } : spinner('learning from history');
   try {
     const r = await runChain(cfg, { system, user, parse: (raw) => raw, only: o.engine, onTry: (n) => spin.set(`learning with ${n}`) });

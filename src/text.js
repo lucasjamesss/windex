@@ -25,16 +25,20 @@ export function truncate(s, n) {
 }
 
 const SECRET_PATTERNS = [
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
   /\b(sk|pk|rk)_(live|test)_[A-Za-z0-9]{10,}/g,
   /\bsk-(ant-|proj-)?[A-Za-z0-9_-]{20,}/g,
   /\bgh[pousr]_[A-Za-z0-9]{20,}/g,
   /\bAKIA[0-9A-Z]{16}\b/g,
+  /\bAIza[0-9A-Za-z_-]{35}/g,
+  /\bBearer\s+[A-Za-z0-9._~+/-]{20,}=*/g,
   /\bxox[abprs]-[A-Za-z0-9-]{10,}/g,
   /\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
   /((?:api[_-]?key|secret|token|password|passwd)\s*[:=]\s*)["']?[^\s"']{8,}/gi,
 ];
 
-// Context sent to a cleaning engine never carries secrets, even though engines are local CLIs.
+// Best-effort: common key and token formats are masked before any text goes to an engine.
+// Engines are local CLIs, but they forward the text to their model provider.
 export function redact(text) {
   let out = String(text ?? '');
   for (const re of SECRET_PATTERNS) {

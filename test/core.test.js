@@ -133,6 +133,15 @@ test('redact strips secrets', () => {
   assert.match(s, /api_key=\[REDACTED\]/);
 });
 
+test('redact catches Google keys, bearer tokens and private key blocks', () => {
+  // Built at runtime so the fixtures never look like real secrets to a scanner.
+  const google = 'AIza' + 'Q'.repeat(35);
+  const pem = ['-----BEGIN RSA', 'PRIVATE KEY-----\nMIIfakefakefake\n-----END RSA', 'PRIVATE KEY-----'].join(' ');
+  const s = redact(`key ${google}\nAuthorization: Bearer abcdefghijklmnopqrstuvwx.yz\n${pem}\nend`);
+  assert.doesNotMatch(s, /AIzaQ|abcdefghijklmnop|MIIfake|BEGIN RSA/);
+  assert.match(s, /\nend$/);
+});
+
 test('memory frontmatter and selection', () => {
   const m = parseMemoryFile('---\nname: acme-design\ndescription: Acme UI rules, purple only on CTAs\nmetadata:\n  type: feedback\n---\nBody text');
   assert.equal(m.meta.name, 'acme-design');
